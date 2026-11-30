@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142B45">
+  <meta name="description" content="Tólico — um espaço de fé, formação e comunhão.">
+  <title>Tólico — Conhecer, Amar e Servir</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span>Um espaço de fé, formação e comunhão.</span>
+      <span>✝ <a href="#sobre">Ad Maiorem Dei Gloriam</a></span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#inicio" aria-label="Tólico - início">
+        <span class="brand-mark">✝</span>
+        <span class="brand-name">Tólico<small>FÉ • FORMAÇÃO • COMUNHÃO</small></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="#inicio">Início</a>
+        <a href="#categorias">Conteúdos</a>
+        <a href="#noticias">Notícias</a>
+        <a href="#fontes">Fontes</a>
+        <a href="#evangelho">Evangelho</a>
+        <a class="nav-cta" href="#sobre">Sobre o Tólico</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="container hero-inner">
+        <div class="hero-content">
+          <span class="eyebrow">CONHECER • AMAR • SERVIR</span>
+          <h1>A fé católica<br><em>em um só lugar.</em></h1>
+          <p>Um espaço para acompanhar a vida da Igreja, aprofundar a fé e encontrar conteúdos que ajudam a viver o Evangelho no dia a dia.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#noticias">Explorar notícias <span>→</span></a>
+            <a class="btn btn-outline" href="#sobre">Conheça o projeto</a>
+          </div>
+        </div>
+        <div class="hero-symbol" aria-hidden="true">
+          <div class="hero-cross">✝</div>
+          <div class="hero-motto">AD MAIOREM<br>DEI GLORIAM</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="categorias">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">EXPLORE</span>
+            <h2>Conteúdos para sua caminhada</h2>
+            <p class="section-desc">Áreas que reúnem informação, formação e espiritualidade.</p>
+          </div>
+        </div>
+        <div class="category-grid">
+          <a class="category-card" href="#noticias">
+            <span class="category-icon">▤</span>
+            <h3>Notícias</h3>
+            <p>Acompanhe acontecimentos da Igreja no Brasil e no mundo.</p>
+            <span class="card-arrow">Explorar →</span>
+          </a>
+          <a class="category-card" href="#fontes">
+            <span class="category-icon">▧</span>
+            <h3>Formação</h3>
+            <p>Conteúdos para conhecer melhor a Bíblia e a doutrina católica.</p>
+            <span class="card-arrow">Explorar →</span>
+          </a>
+          <a class="category-card" href="#fontes">
+            <span class="category-icon">♧</span>
+            <h3>Liturgia</h3>
+            <p>Informações sobre o ano litúrgico e a vida celebrativa.</p>
+            <span class="card-arrow">Explorar →</span>
+          </a>
+          <a class="category-card" href="#sobre">
+            <span class="category-icon">✝</span>
+            <h3>Espiritualidade</h3>
+            <p>Uma caminhada de oração, serviço e encontro com Cristo.</p>
+            <span class="card-arrow">Conhecer →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section news-section" id="noticias">
+      <div class="container">
+        <div class="section-heading news-heading">
+          <div>
+            <span class="section-kicker">INFORMAÇÃO CATÓLICA</span>
+            <h2>Central de notícias</h2>
+            <p class="section-desc">Publicações de fontes católicas reunidas em um só lugar.</p>
+          </div>
+          <span class="live-indicator"><i></i> Conteúdo externo</span>
+        </div>
+
+        <div class="news-layout">
+          <aside class="source-panel">
+            <h3>Fontes</h3>
+            <p>Escolha de onde deseja acompanhar as notícias.</p>
+            <div class="source-buttons" role="group" aria-label="Selecionar fonte de notícias">
+              <button class="source-button active" type="button" data-fonte="vaticannews" aria-pressed="true">
+                <span class="source-letter">N</span>
+                <span><strong>Vatican News</strong><small>Notícias da Igreja</small></span>
+                <span class="source-chevron">›</span>
+              </button>
+              <button class="source-button" type="button" data-fonte="cnbb" aria-pressed="false">
+                <span class="source-letter">C</span>
+                <span><strong>CNBB</strong><small>Igreja no Brasil</small></span>
+                <span class="source-chevron">›</span>
+              </button>
+              <button class="source-button" type="button" data-fonte="vaticano" aria-pressed="false">
+                <span class="source-letter">V</span>
+                <span><strong>Vaticano</strong><small>Santa Sé</small></span>
+                <span class="source-chevron">›</span>
+              </button>
+            </div>
+            <div class="source-note">As notícias são apresentadas com crédito e link para a publicação original.</div>
+          </aside>
+
+          <div class="news-content">
+            <div class="news-toolbar">
+              <div>
+                <span class="section-kicker">PUBLICAÇÕES RECENTES</span>
+                <h3 id="newsHeading">Vatican News</h3>
+              </div>
+              <button class="refresh-button" id="refreshNews" type="button">↻ <span>Atualizar</span></button>
+            </div>
+            <div id="newsList" class="news-grid" aria-live="polite">
+              <div class="news-status">Carregando notícias...</div>
+            </div>
+            <p class="news-disclaimer">O Tólico é um projeto independente e não representa oficialmente as instituições citadas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section sources-section" id="fontes">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">FONTES CONFIÁVEIS</span>
+            <h2>De onde vêm as informações</h2>
+            <p class="section-desc">Consulte também os canais oficiais das instituições.</p>
+          </div>
+        </div>
+        <div class="official-links">
+          <a href="https://www.vatican.va/" target="_blank" rel="noopener noreferrer"><span>V</span><div><strong>Santa Sé</strong><small>Site oficial do Vaticano</small></div><b>↗</b></a>
+          <a href="https://www.cnbb.org.br/" target="_blank" rel="noopener noreferrer"><span>C</span><div><strong>CNBB</strong><small>Conferência Nacional dos Bispos do Brasil</small></div><b>↗</b></a>
+          <a href="https://www.vaticannews.va/pt.html" target="_blank" rel="noopener noreferrer"><span>N</span><div><strong>Vatican News</strong><small>Notícias da Igreja no mundo</small></div><b>↗</b></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section about-section" id="sobre">
+      <div class="container">
+        <div class="quote">
+          <span class="quote-cross">✝</span>
+          <p>“Conhecer. Amar. Servir.”</p>
+          <small>Tólico — um projeto independente de informação e formação católica.</small>
+          <span class="quote-gold">AD MAIOREM DEI GLORIAM</span>
+        </div>
+      </div>
+    </section>
+  </section>
+
+<section class="section gospel-section" id="evangelho">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="section-kicker">PALAVRA DE DEUS</span>
+        <h2>Evangelho do Dia</h2>
+        <p class="section-desc">
+          Reserve um momento para meditar na Palavra de Cristo.
+        </p>
+      </div>
+      <span class="gospel-cross">✝</span>
+    </div>
+
+    <article class="gospel-card">
+      <div class="gospel-header">
+        <span class="gospel-label">EVANGELHO DE HOJE</span>
+        <span id="gospelDate">Carregando data...</span>
+      </div>
+
+      <div class="gospel-body" aria-live="polite">
+        <h3 id="gospelLiturgicalDay">Carregando liturgia...</h3>
+        <p class="gospel-reference" id="gospelReference"></p>
+        <h4 id="gospelTitle"></h4>
+
+        <div id="gospelText" class="gospel-text">
+          Buscando o Evangelho do dia...
+        </div>
+
+        <p id="gospelCredit" class="gospel-credit"></p>
+      </div>
+
+      <div class="gospel-footer">
+        <a
+          href="https://liturgiadiaria.edicoescnbb.com.br/app/user/user/UserView.php"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="gospel-official-link"
+        >
+          Conferir liturgia na CNBB ↗
+        </a>
+
+        <button id="refreshGospel" class="refresh-button" type="button">
+          ↻ Atualizar Evangelho
+        </button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section news-section" id="noticias">
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div>
+          <a class="brand footer-brand" href="#inicio"><span class="brand-mark">✝</span><span class="brand-name">Tólico<small>FÉ • FORMAÇÃO • COMUNHÃO</small></span></a>
+          <p>Criado por Luiz, com o intuito de espalhar o evangelho</p>
+        </div>
+        <nav class="footer-links" aria-label="Links do rodapé">
+          <a href="#inicio">Início</a><a href="#noticias">Notícias</a><a href="#fontes">Fontes</a><a href="#sobre">Sobre</a>
+        </nav>
+      </div>
+      <div class="copyright">© <span id="year"></span> Tólico. Projeto independente. As marcas e publicações citadas pertencem aos respectivos titulares.</div>
+    </div>
+  </footer>
+
+  <script src="/script.js"></script>
+  
+</body>
+</html>
