@@ -242,3 +242,395 @@ loadGospel();
 // Atualização das notícias a cada 30 minutos.
 setInterval(() => loadNews(currentSource), 30 * 60 * 1000);
 
+// ================================
+// QUIZ BÍBLICO
+// ================================
+
+const quizQuestions = [
+  {
+    question: "Quem construiu a arca por ordem de Deus?",
+    options: ["Abraão", "Noé", "Moisés"],
+    answer: 1,
+    explanation: "Noé construiu a arca conforme a orientação de Deus (Gênesis 6)."
+  },
+  {
+    question: "Qual foi o primeiro livro da Bíblia?",
+    options: ["Êxodo", "Salmos", "Gênesis"],
+    answer: 2,
+    explanation: "Gênesis é o primeiro livro da Bíblia."
+  },
+  {
+    question: "Em qual cidade Jesus nasceu?",
+    options: ["Belém", "Nazaré", "Jerusalém"],
+    answer: 0,
+    explanation: "Jesus nasceu em Belém (Mateus 2,1)."
+  }
+];
+
+let quizIndex = 0;
+
+const quizQuestion = document.getElementById("quizQuestion");
+const quizOptions = document.getElementById("quizOptions");
+const quizResult = document.getElementById("quizResult");
+const nextQuestion = document.getElementById("nextQuestion");
+
+function showQuizQuestion() {
+  const question = quizQuestions[quizIndex];
+
+  quizQuestion.textContent = question.question;
+  quizOptions.replaceChildren();
+  quizResult.textContent = "";
+  nextQuestion.hidden = true;
+
+  question.options.forEach((option, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = option;
+
+    button.addEventListener("click", () => {
+      const correct = index === question.answer;
+
+      quizOptions.querySelectorAll("button").forEach((item, i) => {
+        item.disabled = true;
+
+        if (i === question.answer) {
+          item.classList.add("correct");
+        } else if (i === index && !correct) {
+          item.classList.add("incorrect");
+        }
+      });
+
+      quizResult.textContent = correct
+        ? "Resposta correta! " + question.explanation
+        : "Não foi dessa vez. " + question.explanation;
+
+      nextQuestion.hidden = false;
+      nextQuestion.textContent =
+        quizIndex === quizQuestions.length - 1
+          ? "Recomeçar quiz ↻"
+          : "Próxima pergunta →";
+    });
+
+    quizOptions.appendChild(button);
+  });
+}
+
+nextQuestion.addEventListener("click", () => {
+  quizIndex = (quizIndex + 1) % quizQuestions.length;
+  showQuizQuestion();
+});
+
+showQuizQuestion();
+
+
+
+// ======================================
+// CALENDÁRIO LITÚRGICO AUTOMÁTICO
+// ======================================
+
+const calendarMonth = document.getElementById("calendarMonth");
+const calendarDays = document.getElementById("calendarDays");
+const calendarEventList = document.getElementById("calendarEventList");
+const prevMonth = document.getElementById("prevMonth");
+const nextMonth = document.getElementById("nextMonth");
+
+let calendarDate = new Date();
+calendarDate.setDate(1);
+
+let selectedDate = new Date();
+let liturgicalDays = [];
+let calendarRequest = 0;
+
+const liturgicalColors = {
+  branco: "#818181",
+  vermelho: "#a52a35",
+  verde: "#397b4b",
+  roxo: "#713c91",
+  rosa: "#efa9c8",
+  preto: "#222222"
+};
+
+// Calcula a data da Páscoa pelo calendário gregoriano.
+function calculateEaster(year) {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+
+  return new Date(year, month - 1, day);
+}
+
+function addDays(date, amount) {
+  const result = new Date(date);
+  result.setDate(result.getDate() + amount);
+  return result;
+}
+
+function dateOnly(date) {
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate()
+  );
+}
+
+// Identifica o tempo litúrgico pelo calendário.
+function getLiturgicalSeason(date) {
+  const year = date.getFullYear();
+  const easter = calculateEaster(year);
+
+  const ashWednesday = addDays(easter, -46);
+  const holyThursday = addDays(easter, -3);
+  const goodFriday = addDays(easter, -2);
+  const pentecost = addDays(easter, 49);
+
+  // Epifania no domingo entre 2 e 8 de janeiro.
+  const epiphany = new Date(year, 0, 2);
+
+  while (
+    epiphany.getDay() !== 0 &&
+    epiphany.getDate() <= 8
+  ) {
+    epiphany.setDate(epiphany.getDate() + 1);
+  }
+
+  // Batismo do Senhor: domingo seguinte à Epifania.
+  const baptism = addDays(epiphany, 7);
+
+  // Primeiro domingo do Advento.
+  const advent = new Date(year, 10, 27);
+
+  while (advent.getDay() !== 0) {
+    advent.setDate(advent.getDate() + 1);
+  }
+
+  const christmasStart = new Date(year, 11, 25);
+  const christmasEnd = baptism;
+
+  const current = dateOnly(date);
+
+  if (current >= advent && current < christmasStart) {
+    return "Tempo do Advento";
+  }
+
+  if (
+    current >= christmasStart ||
+    current <= christmasEnd
+  ) {
+    return "Tempo do Natal";
+  }
+
+  if (current >= holyThursday && current <= addDays(easter, -1)) {
+    return "Tríduo Pascal";
+  }
+
+  if (current >= ashWednesday && current < holyThursday) {
+    return "Tempo da Quaresma";
+  }
+
+  if (current >= easter && current <= pentecost) {
+    return "Tempo Pascal";
+  }
+
+  return "Tempo Comum";
+}
+
+function getColorClass(color) {
+  const normalized = (color || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+  const classes = {
+    branco: "white",
+    vermelho: "red",
+    verde: "green",
+    roxo: "roxo",
+    rosa: "rosa",
+    preto: "black"
+  };
+
+  return classes[normalized] || "";
+}
+
+function getColorName(color) {
+  if (!color) return "Não informada";
+
+  return color.charAt(0).toUpperCase() + color.slice(1).toLowerCase();
+}
+
+function dateKey(year, month, day) {
+  return [
+    year,
+    String(month + 1).padStart(2, "0"),
+    String(day).padStart(2, "0")
+  ].join("-");
+}
+
+// Busca as celebrações de todo o mês no servidor.
+async function loadLiturgicalMonth() {
+  const request = ++calendarRequest;
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth() + 1;
+
+  calendarMonth.textContent = "Carregando...";
+
+  try {
+    const response = await fetch(
+      `/api/calendario?mes=${month}&ano=${year}`
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.sucesso) {
+      throw new Error(data.mensagem || "Falha ao consultar o calendário.");
+    }
+
+    if (request !== calendarRequest) return;
+
+    liturgicalDays = data.dias || [];
+
+    renderCalendar();
+  } catch (error) {
+    if (request !== calendarRequest) return;
+
+    console.error("Erro no calendário litúrgico:", error);
+
+    calendarMonth.textContent = "Calendário indisponível";
+    calendarDays.replaceChildren();
+    calendarEventList.textContent =
+      "Não foi possível consultar as celebrações. Tente novamente.";
+  }
+}
+
+function renderCalendar() {
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+
+  calendarMonth.textContent = calendarDate.toLocaleDateString("pt-BR", {
+    month: "long",
+    year: "numeric"
+  });
+
+  calendarDays.replaceChildren();
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const totalDays = new Date(year, month + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    calendarDays.appendChild(document.createElement("span"));
+  }
+
+  for (let day = 1; day <= totalDays; day++) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = day;
+
+    const info = liturgicalDays[day - 1];
+
+    if (info && info.disponivel && info.cor) {
+      const colorClass = getColorClass(info.cor);
+
+      if (colorClass) {
+        button.classList.add("liturgical-" + colorClass);
+      }
+
+      const colorKey = info.cor.toLowerCase();
+      if (liturgicalColors[colorKey]) {
+        button.style.borderBottomColor = liturgicalColors[colorKey];
+      }
+    }
+
+    const isSelected =
+      selectedDate.getFullYear() === year &&
+      selectedDate.getMonth() === month &&
+      selectedDate.getDate() === day;
+
+    if (isSelected) {
+      button.classList.add("selected");
+    }
+
+    button.addEventListener("click", () => {
+      selectedDate = new Date(year, month, day);
+      renderCalendar();
+      renderCalendarEvents();
+    });
+
+    calendarDays.appendChild(button);
+  }
+
+  renderCalendarEvents();
+}
+
+// Mostra a celebração e o tempo litúrgico da data escolhida.
+function renderCalendarEvents() {
+  const year = selectedDate.getFullYear();
+  const month = selectedDate.getMonth();
+  const day = selectedDate.getDate();
+
+  const title = document.createElement("strong");
+  title.textContent = selectedDate.toLocaleDateString("pt-BR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+
+  const info = liturgicalDays[day - 1];
+
+  calendarEventList.replaceChildren();
+  calendarEventList.appendChild(title);
+
+  if (!info || !info.disponivel) {
+    const message = document.createElement("p");
+    message.textContent =
+      "A celebração desta data não está disponível na fonte consultada.";
+    calendarEventList.appendChild(message);
+    return;
+  }
+
+  const celebration = document.createElement("p");
+  celebration.textContent = info.liturgia;
+
+  const season = document.createElement("p");
+  season.textContent = getLiturgicalSeason(selectedDate);
+
+  const color = document.createElement("p");
+  color.className = "event-color";
+  color.textContent = "Cor litúrgica: " + getColorName(info.cor);
+
+  if (info.cor) {
+    const dot = document.createElement("span");
+    dot.className = "legend-dot";
+    dot.style.backgroundColor =
+      liturgicalColors[info.cor.toLowerCase()] || "#ccc";
+
+    color.prepend(dot, " ");
+  }
+
+  calendarEventList.append(celebration, season, color);
+}
+
+prevMonth.addEventListener("click", () => {
+  calendarDate.setMonth(calendarDate.getMonth() - 1);
+  loadLiturgicalMonth();
+});
+
+nextMonth.addEventListener("click", () => {
+  calendarDate.setMonth(calendarDate.getMonth() + 1);
+  loadLiturgicalMonth();
+});
+
+// Inicialização
+loadLiturgicalMonth();
