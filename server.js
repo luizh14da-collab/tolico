@@ -1,3 +1,4 @@
+
 const express = require("express");
 const Parser = require("rss-parser");
 const path = require("path");
@@ -8,12 +9,14 @@ const PORT = process.env.PORT || 3000;
 const parser = new Parser({
   timeout: 20000,
   headers: {
-    "User-Agent": "TolicoCatholicNews/1.0 (RSS reader)"
+    "User-Agent": "TolicoCatholicNews/1.0"
   }
 });
 
-// Feeds RSS. A rota do Vaticano fica informativa até haver um feed
-// oficial confirmado para não apresentar conteúdo incorreto.
+// ======================================
+// FONTES RSS
+// ======================================
+
 const fontes = {
   vaticannews: {
     nome: "Vatican News",
@@ -25,51 +28,21 @@ const fontes = {
   }
 };
 
-// Rotas da API são declaradas antes dos arquivos estáticos.
+// ======================================
+// STATUS DO SERVIDOR
+// ======================================
+
 app.get("/api/health", (req, res) => {
-  res.json({ sucesso: true, servidor: "Tólico", status: "online" });
+  res.json({
+    sucesso: true,
+    servidor: "Tólico",
+    status: "online"
+  });
 });
 
-
-app.get("/api/evangelho", async (req, res) => {
-  try {
-    const resposta = await fetch(
-      "https://liturgia.up.railway.app/v2/"
-    );
-
-    if (!resposta.ok) {
-      throw new Error("Falha ao consultar a liturgia");
-    }
-
-    const dados = await resposta.json();
-
-    const evangelhos = dados.leituras?.evangelho;
-
-    if (!Array.isArray(evangelhos) || evangelhos.length === 0) {
-      throw new Error("Evangelho não encontrado");
-    }
-
-    const evangelho = evangelhos[0];
-
-    res.json({
-      sucesso: true,
-      data: dados.data,
-      liturgia: dados.liturgia,
-      referencia: evangelho.referencia || "",
-      titulo: evangelho.titulo || "Evangelho do dia",
-      texto: evangelho.texto || "",
-      fonte: "Liturgia Diária — API comunitária"
-    });
-
-  } catch (error) {
-    console.error("Erro no Evangelho:", error);
-
-    res.status(502).json({
-      sucesso: false,
-      mensagem: error.message
-    });
-  }
-});
+// ======================================
+// NOTÍCIAS RSS
+// ======================================
 
 app.get("/api/noticias/:fonte", async (req, res) => {
   const chave = req.params.fonte;
@@ -77,7 +50,7 @@ app.get("/api/noticias/:fonte", async (req, res) => {
   if (chave === "vaticano") {
     return res.status(501).json({
       sucesso: false,
-      mensagem: "Ainda não há um feed RSS oficial do Vaticano configurado. Acesse https://www.vatican.va/ para consultar as publicações."
+      mensagem: "Feed oficial ainda não configurado. Consulte https://www.vatican.va/"
     });
   }
 
@@ -100,51 +73,53 @@ app.get("/api/noticias/:fonte", async (req, res) => {
       resumo: item.contentSnippet || item.summary || ""
     }));
 
-    return res.json({
+    res.json({
       sucesso: true,
       fonte: fonte.nome,
       noticias
     });
+
   } catch (error) {
-    console.error(`Erro ao consultar ${fonte.nome}:`, error.message);
-    return res.status(502).json({
+    console.error("Erro RSS:", error.message);
+
+    res.status(502).json({
       sucesso: false,
-      mensagem: `Não foi possível consultar o feed de ${fonte.nome}. O feed pode estar temporariamente indisponível.`
+      mensagem: `Não foi possível consultar ${fonte.nome}.`
     });
   }
 });
 
-
+// ======================================
 // EVANGELHO DO DIA
+// ======================================
+
 app.get("/api/evangelho", async (req, res) => {
   try {
-    const liturgiaResponse = await fetch(
+    const respostaLiturgia = await fetch(
       "https://liturgia.up.railway.app/v2/",
       { signal: AbortSignal.timeout(15000) }
     );
 
-    if (!liturgiaResponse.ok) {
-      throw new Error("Não foi possível consultar a liturgia diária.");
+    if (!respostaLiturgia.ok) {
+      throw new Error("Falha ao consultar a liturgia diária.");
     }
 
-    const liturgia = await liturgiaResponse.json();
+    const liturgia = await respostaLiturgia.json();
     const evangelhos = liturgia.leituras?.evangelho;
 
     if (!Array.isArray(evangelhos) || evangelhos.length === 0) {
-      throw new Error("A referência do Evangelho não foi encontrada.");
+      throw new Error("Evangelho não encontrado.");
     }
 
-    // Usa a primeira forma disponibilizada pela fonte litúrgica.
     const leitura = evangelhos[0];
-    const referencia = leitura.referencia;
+    const referencia = leitura.referencia || "";
 
-    // Identifica o livro, capítulo e intervalo de versículos.
     const match = referencia.match(
       /^(Mt|Mc|Lc|Jo)\s+(\d+),\s*(\d+)(?:\s*[-–]\s*(?:(\d+),\s*)?(\d+))?/i
     );
 
     if (!match) {
-      throw new Error("Não foi possível interpretar a referência: " + referencia);
+      throw new Error("Referência não reconhecida: " + referencia);
     }
 
     const livros = {
@@ -171,21 +146,21 @@ app.get("/api/evangelho", async (req, res) => {
       capitulo <= capituloFinal;
       capitulo++
     ) {
-      const bibleResponse = await fetch(
+      const respostaBiblia = await fetch(
         `https://api.midvash.com/v1/alm1911/${livro}/${capitulo}`,
         { signal: AbortSignal.timeout(15000) }
       );
 
-      if (!bibleResponse.ok) {
-        throw new Error("Não foi possível consultar o texto bíblico.");
+      if (!respostaBiblia.ok) {
+        throw new Error("Falha ao consultar o texto bíblico.");
       }
 
-      const biblePayload = await bibleResponse.json();
-      const bibleData = biblePayload.data || biblePayload;
-      const lista = bibleData.verses;
+      const payload = await respostaBiblia.json();
+      const dados = payload.data || payload;
+      const lista = dados.verses;
 
       if (!Array.isArray(lista)) {
-        throw new Error("Formato inesperado na resposta da Bíblia.");
+        throw new Error("Formato inesperado na resposta bíblica.");
       }
 
       lista.forEach(versiculo => {
@@ -207,10 +182,10 @@ app.get("/api/evangelho", async (req, res) => {
     }
 
     if (versiculos.length === 0) {
-      throw new Error("Nenhum versículo foi encontrado.");
+      throw new Error("Nenhum versículo encontrado.");
     }
 
-    return res.json({
+    res.json({
       sucesso: true,
       data: liturgia.data,
       liturgia: liturgia.liturgia,
@@ -224,17 +199,19 @@ app.get("/api/evangelho", async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Erro ao carregar Evangelho:", error.message);
+    console.error("Erro no Evangelho:", error.message);
 
-    return res.status(502).json({
+    res.status(502).json({
       sucesso: false,
-      mensagem: "Não foi possível carregar o Evangelho do dia. Tente novamente mais tarde."
+      mensagem: "Não foi possível carregar o Evangelho do dia."
     });
   }
 });
 
-
+// ======================================
 // CALENDÁRIO LITÚRGICO
+// ======================================
+
 const calendarioCache = new Map();
 
 app.get("/api/calendario", async (req, res) => {
@@ -247,15 +224,17 @@ app.get("/api/calendario", async (req, res) => {
   ) {
     return res.status(400).json({
       sucesso: false,
-      mensagem: "Informe um mês e um ano válidos."
+      mensagem: "Mês ou ano inválido."
     });
   }
 
   const chave = `${ano}-${String(mes).padStart(2, "0")}`;
   const cache = calendarioCache.get(chave);
 
-  // Cache de 24 horas para evitar consultar a API repetidamente.
-  if (cache && Date.now() - cache.horario < 24 * 60 * 60 * 1000) {
+  if (
+    cache &&
+    Date.now() - cache.horario < 24 * 60 * 60 * 1000
+  ) {
     return res.json(cache.dados);
   }
 
@@ -266,6 +245,7 @@ app.get("/api/calendario", async (req, res) => {
   async function consultarDias() {
     while (true) {
       const dia = proximoDia++;
+
       if (dia > totalDias) return;
 
       try {
@@ -279,11 +259,7 @@ app.get("/api/calendario", async (req, res) => {
         });
 
         if (!resposta.ok) {
-          dias[dia - 1] = {
-            dia,
-            disponivel: false
-          };
-          continue;
+          throw new Error(`API retornou ${resposta.status}`);
         }
 
         const dados = await resposta.json();
@@ -291,12 +267,16 @@ app.get("/api/calendario", async (req, res) => {
         dias[dia - 1] = {
           dia,
           disponivel: true,
+          data: dados.data || "",
           liturgia: dados.liturgia || "Celebração do dia",
-          cor: dados.cor || "",
-          data: dados.data || ""
+          cor: dados.cor || ""
         };
-      } catch (erro) {
-        console.error(`Erro na liturgia de ${dia}/${mes}/${ano}:`, erro.message);
+
+      } catch (error) {
+        console.error(
+          `Erro na liturgia de ${dia}/${mes}/${ano}:`,
+          error.message
+        );
 
         dias[dia - 1] = {
           dia,
@@ -306,7 +286,6 @@ app.get("/api/calendario", async (req, res) => {
     }
   }
 
-  // Limita a cinco consultas simultâneas.
   await Promise.all(
     Array.from({ length: 5 }, () => consultarDias())
   );
@@ -327,99 +306,11 @@ app.get("/api/calendario", async (req, res) => {
   res.json(resultado);
 });
 
+// ======================================
+// PROTEÇÃO DE ARQUIVOS INTERNOS
+// ======================================
 
-app.get("/api/calendario", async (req, res) => {
-  const mes = Number(req.query.mes);
-  const ano = Number(req.query.ano);
-
+app.use((req, res, next) => {
   if (
-    !Number.isInteger(mes) || mes < 1 || mes > 12 ||
-    !Number.isInteger(ano) || ano < 1900 || ano > 2100
-  ) {
-    return res.status(400).json({
-      sucesso: false,
-      mensagem: "Mês ou ano inválido."
-    });
-  }
-
-  try {
-    const totalDias = new Date(ano, mes, 0).getDate();
-
-    const consultas = Array.from(
-      { length: totalDias },
-      (_, index) => index + 1
-    );
-
-    const dias = await Promise.all(
-      consultas.map(async dia => {
-        try {
-          const url = new URL("https://liturgia.up.railway.app/v2/");
-          url.searchParams.set("dia", dia);
-          url.searchParams.set("mes", mes);
-          url.searchParams.set("ano", ano);
-
-          const resposta = await fetch(url, {
-            signal: AbortSignal.timeout(15000)
-          });
-
-          if (!resposta.ok) {
-            throw new Error(`API retornou ${resposta.status}`);
-          }
-
-          const dados = await resposta.json();
-
-          return {
-            dia,
-            disponivel: true,
-            data: dados.data,
-            liturgia: dados.liturgia,
-            cor: dados.cor
-          };
-        } catch (erro) {
-          console.error(`Erro em ${dia}/${mes}/${ano}:`, erro.message);
-
-          return {
-            dia,
-            disponivel: false
-          };
-        }
-      })
-    );
-
-    res.json({
-      sucesso: true,
-      mes,
-      ano,
-      dias,
-      fonte: "API Liturgia Diária"
-    });
-
-  } catch (erro) {
-    console.error("Erro no calendário:", erro);
-
-    res.status(502).json({
-      sucesso: false,
-      mensagem: "Não foi possível carregar o calendário."
-    });
-  }
-});
-
-// Qualquer rota não-API serve o site. Rotas /api desconhecidas retornam JSON,
-// evitando que o navegador receba index.html ao chamar uma API inexistente.
-app.use("/api", (req, res) => {
-  res.status(404).json({
-    sucesso: false,
-    mensagem: "Rota de API não encontrada."
-  });
-});
-
-app.use(express.static(path.join(__dirname, "public")));
-
-app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
-});
-
-app.listen(PORT, () => {
-  console.log(`Tólico disponível em http://localhost:${PORT}`);
-  console.log(`Teste da API: http://localhost:${PORT}/api/health`);
-});
+    /^\/(?:server\.js|package(?:-lock)?\.json)(?:$|\/)/i.test(req.path) ||
+    /^\/(?:node_modules|\.git)(?:\/|$)/i.test(req
