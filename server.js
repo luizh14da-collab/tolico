@@ -314,3 +314,32 @@ app.use((req, res, next) => {
   if (
     /^\/(?:server\.js|package(?:-lock)?\.json)(?:$|\/)/i.test(req.path) ||
     /^\/(?:node_modules|\.git)(?:\/|$)/i.test(req
+
+// ======================================
+// ARQUIVOS DO SITE NA RAIZ DO PROJETO
+// ======================================
+
+app.use(express.static(__dirname));
+
+// ======================================
+// ROTAS NÃO ENCONTRADAS
+// ======================================
+
+app.use("/api", (req, res) => {
+  res.status(404).json({
+    sucesso: false,
+    mensagem: "Rota de API não encontrada."
+  });
+});
+
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
+
+// ======================================
+// INICIAR SERVIDOR
+// ======================================
+
+app.listen(PORT, () => {
+  console.log(`Tólico disponível na porta ${PORT}`);
+});
