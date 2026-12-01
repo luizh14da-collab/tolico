@@ -29,6 +29,7 @@
         <a href="#noticias">Notícias</a>
         <a href="#fontes">Fontes</a>
         <a href="#evangelho">Evangelho</a>
+        <a href="#atividades">Atividades</a>
         <a class="nav-cta" href="#sobre">Sobre o Tólico</a>
       </nav>
     </div>
@@ -222,6 +223,155 @@
 </section>
 
 <section class="section news-section" id="noticias">
+
+<section class="section activities-section" id="atividades">
+  <div class="section-heading">
+    <span class="section-tag">VIVA A SUA FÉ</span>
+    <h2>Atividades</h2>
+    <p>Aprenda, participe e cresça na caminhada cristã.</p>
+  </div>
+
+  <!-- EVENTOS -->
+  <div class="activity-block">
+    <div class="activity-block-heading">
+      <div>
+        <span class="section-tag">COMUNIDADE</span>
+        <h3>Eventos e encontros</h3>
+      </div>
+    </div>
+
+    <div class="activities-grid">
+      <article class="activity-card">
+        <div class="activity-icon">🕊️</div>
+        <span class="activity-category">Espiritualidade</span>
+        <h3>Encontros de oração</h3>
+        <p>Momentos de oração, reflexão e fortalecimento da fé.</p>
+      </article>
+
+      <article class="activity-card">
+        <div class="activity-icon">🤝</div>
+        <span class="activity-category">Caridade</span>
+        <h3>Ações solidárias</h3>
+        <p>Iniciativas para praticar o amor ao próximo e servir à comunidade.</p>
+      </article>
+
+      <article class="activity-card">
+        <div class="activity-icon">⛪</div>
+        <span class="activity-category">Comunidade</span>
+        <h3>Encontros e retiros</h3>
+        <p>Descubra oportunidades de convivência, oração e formação cristã.</p>
+      </article>
+    </div>
+  </div>
+
+  <!-- ATIVIDADES ONLINE -->
+  <div class="activity-block">
+    <span class="section-tag">APRENDA PARTICIPANDO</span>
+    <h3>Atividades online</h3>
+
+    <div class="online-activity">
+      <div>
+        <span class="activity-category">QUIZ BÍBLICO</span>
+        <h3>Quanto você conhece a Bíblia?</h3>
+        <p1>Responda a uma pergunta e teste seus conhecimentos.</p1>
+      </div>
+
+      <div class="quiz-box">
+        <p class="quiz-question" id="quizQuestion">
+          Quem construiu a arca por ordem de Deus?
+        </p>
+
+        <div class="quiz-options" id="quizOptions">
+          <button type="button" data-answer="wrong">Abraão</button>
+          <button type="button" data-answer="correct">Noé</button>
+          <button type="button" data-answer="wrong">Moisés</button>
+        </div>
+
+        <p id="quizResult" class="quiz-result" aria-live="polite"></p>
+        <button type="button" id="nextQuestion" class="quiz-next" hidden>
+          Próxima pergunta →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMAÇÃO -->
+  <div class="activity-block">
+    <span class="section-tag">CRESÇA NA FÉ</span>
+    <h3>Formação católica</h3>
+
+    <div class="activities-grid">
+      <article class="activity-card">
+        <div class="activity-icon">📖</div>
+        <span class="activity-category">Sagrada Escritura</span>
+        <h3>Estudo da Bíblia</h3>
+        <p>Conheça a Palavra de Deus e aprofunde sua compreensão das Escrituras.</p>
+        <a href="https://www.cnbb.org.br/" target="_blank" rel="noopener noreferrer">
+          Conhecer a CNBB →
+        </a>
+      </article>
+
+      <article class="activity-card">
+        <div class="activity-icon">📚</div>
+        <span class="activity-category">Doutrina</span>
+        <h3>Catecismo da Igreja</h3>
+        <p>Estude os fundamentos da fé católica e os ensinamentos da Igreja.</p>
+        <a href="https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html"
+           target="_blank" rel="noopener noreferrer">
+          Acessar o Catecismo →
+        </a>
+      </article>
+
+      <article class="activity-card">
+        <div class="activity-icon">💡</div>
+        <span class="activity-category">Conhecimento</span>
+        <h3>Desafios da fé</h3>
+        <p>Aprenda sobre santos, sacramentos, liturgia e história da Igreja.</p>
+        <a href="#quizQuestion">Participar do quiz ↑</a>
+      </article>
+    </div>
+  </div>
+
+  <!-- CALENDÁRIO -->
+  <div class="activity-block calendar-block">
+    <span class="section-tag">ORGANIZE-SE</span>
+    <h3>Calendário da Igreja</h3>
+    <p class="calendar-description">
+      Consulte as datas e celebrações cadastradas no Tólico.
+    </p>
+
+    <div class="calendar">
+      <div class="calendar-header">
+        <button type="button" id="prevMonth" aria-label="Mês anterior">‹</button>
+        <h4 id="calendarMonth"></h4>
+        <button type="button" id="nextMonth" aria-label="Próximo mês">›</button>
+<div class="calendar-legend">
+  <span><i class="legend-dot white"></i> Branco</span>
+  <span><i class="legend-dot red"></i> Vermelho</span>
+  <span><i class="legend-dot green"></i> Verde</span>
+  <span><i class="legend-dot purple"></i> Roxo</span>
+  <span><i class="legend-dot pink"></i> Rosa</span>
+</div>
+
+      </div>
+
+      <div class="calendar-weekdays">
+        <span>Dom</span><span>Seg</span><span>Ter</span>
+        <span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+      </div>
+
+      <div class="calendar-days" id="calendarDays"></div>
+
+      <div class="calendar-events">
+        <h4>Eventos da data selecionada</h4>
+        <div id="calendarEventList">
+          Selecione uma data no calendário.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
   </main>
 
   <footer class="site-footer">
