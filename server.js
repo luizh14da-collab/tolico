@@ -306,14 +306,21 @@ app.get("/api/calendario", async (req, res) => {
   res.json(resultado);
 });
 
-// ======================================
-// PROTEÇÃO DE ARQUIVOS INTERNOS
-// ======================================
+
+ // ======================================
+ // PROTEÇÃO DE ARQUIVOS INTERNOS
+ // ======================================
 
 app.use((req, res, next) => {
   if (
-    /^\/(?:server\.js|package(?:-lock)?\.json)(?:$|\/)/i.test(req.path) ||
-    /^\/(?:node_modules|\.git)(?:\/|$)/i.test(req
+    /^\/(?:server\.js|package(?:-lock)?\.json)$/i.test(req.path) ||
+    /^\/(?:node_modules|\.git)(?:\/|$)/i.test(req.path)
+  ) {
+    return res.sendStatus(404);
+  }
+
+  next();
+});
 
 // ======================================
 // ARQUIVOS DO SITE NA RAIZ DO PROJETO
