@@ -234,6 +234,176 @@ app.get("/api/evangelho", async (req, res) => {
 });
 
 
+// CALENDÁRIO LITÚRGICO
+const calendarioCache = new Map();
+
+app.get("/api/calendario", async (req, res) => {
+  const mes = Number(req.query.mes);
+  const ano = Number(req.query.ano);
+
+  if (
+    !Number.isInteger(mes) || mes < 1 || mes > 12 ||
+    !Number.isInteger(ano) || ano < 1900 || ano > 2100
+  ) {
+    return res.status(400).json({
+      sucesso: false,
+      mensagem: "Informe um mês e um ano válidos."
+    });
+  }
+
+  const chave = `${ano}-${String(mes).padStart(2, "0")}`;
+  const cache = calendarioCache.get(chave);
+
+  // Cache de 24 horas para evitar consultar a API repetidamente.
+  if (cache && Date.now() - cache.horario < 24 * 60 * 60 * 1000) {
+    return res.json(cache.dados);
+  }
+
+  const totalDias = new Date(ano, mes, 0).getDate();
+  const dias = new Array(totalDias);
+  let proximoDia = 1;
+
+  async function consultarDias() {
+    while (true) {
+      const dia = proximoDia++;
+      if (dia > totalDias) return;
+
+      try {
+        const url = new URL("https://liturgia.up.railway.app/v2/");
+        url.searchParams.set("dia", dia);
+        url.searchParams.set("mes", mes);
+        url.searchParams.set("ano", ano);
+
+        const resposta = await fetch(url, {
+          signal: AbortSignal.timeout(12000)
+        });
+
+        if (!resposta.ok) {
+          dias[dia - 1] = {
+            dia,
+            disponivel: false
+          };
+          continue;
+        }
+
+        const dados = await resposta.json();
+
+        dias[dia - 1] = {
+          dia,
+          disponivel: true,
+          liturgia: dados.liturgia || "Celebração do dia",
+          cor: dados.cor || "",
+          data: dados.data || ""
+        };
+      } catch (erro) {
+        console.error(`Erro na liturgia de ${dia}/${mes}/${ano}:`, erro.message);
+
+        dias[dia - 1] = {
+          dia,
+          disponivel: false
+        };
+      }
+    }
+  }
+
+  // Limita a cinco consultas simultâneas.
+  await Promise.all(
+    Array.from({ length: 5 }, () => consultarDias())
+  );
+
+  const resultado = {
+    sucesso: true,
+    mes,
+    ano,
+    dias,
+    fonte: "API Liturgia Diária"
+  };
+
+  calendarioCache.set(chave, {
+    horario: Date.now(),
+    dados: resultado
+  });
+
+  res.json(resultado);
+});
+
+
+app.get("/api/calendario", async (req, res) => {
+  const mes = Number(req.query.mes);
+  const ano = Number(req.query.ano);
+
+  if (
+    !Number.isInteger(mes) || mes < 1 || mes > 12 ||
+    !Number.isInteger(ano) || ano < 1900 || ano > 2100
+  ) {
+    return res.status(400).json({
+      sucesso: false,
+      mensagem: "Mês ou ano inválido."
+    });
+  }
+
+  try {
+    const totalDias = new Date(ano, mes, 0).getDate();
+
+    const consultas = Array.from(
+      { length: totalDias },
+      (_, index) => index + 1
+    );
+
+    const dias = await Promise.all(
+      consultas.map(async dia => {
+        try {
+          const url = new URL("https://liturgia.up.railway.app/v2/");
+          url.searchParams.set("dia", dia);
+          url.searchParams.set("mes", mes);
+          url.searchParams.set("ano", ano);
+
+          const resposta = await fetch(url, {
+            signal: AbortSignal.timeout(15000)
+          });
+
+          if (!resposta.ok) {
+            throw new Error(`API retornou ${resposta.status}`);
+          }
+
+          const dados = await resposta.json();
+
+          return {
+            dia,
+            disponivel: true,
+            data: dados.data,
+            liturgia: dados.liturgia,
+            cor: dados.cor
+          };
+        } catch (erro) {
+          console.error(`Erro em ${dia}/${mes}/${ano}:`, erro.message);
+
+          return {
+            dia,
+            disponivel: false
+          };
+        }
+      })
+    );
+
+    res.json({
+      sucesso: true,
+      mes,
+      ano,
+      dias,
+      fonte: "API Liturgia Diária"
+    });
+
+  } catch (erro) {
+    console.error("Erro no calendário:", erro);
+
+    res.status(502).json({
+      sucesso: false,
+      mensagem: "Não foi possível carregar o calendário."
+    });
+  }
+});
+
 // Qualquer rota não-API serve o site. Rotas /api desconhecidas retornam JSON,
 // evitando que o navegador receba index.html ao chamar uma API inexistente.
 app.use("/api", (req, res) => {
@@ -243,10 +413,10 @@ app.use("/api", (req, res) => {
   });
 });
 
-app.use(express.static(__dirname));
+app.use(express.static(path.join(__dirname, "public")));
 
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
 app.listen(PORT, () => {
