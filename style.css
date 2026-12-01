@@ -1095,3 +1095,430 @@ a {
     flex-direction: column;
   }
 }
+
+
+/* ATIVIDADES */
+.activities-section {
+  background: #f5f7fa;
+}
+
+.activities-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 35px;
+}
+
+.activity-card {
+  background: #fff;
+  padding: 28px;
+  border-radius: 14px;
+  border: 1px solid #e5eaf0;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.activity-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 30px rgba(20, 43, 69, 0.10);
+}
+
+.activity-icon {
+  font-size: 32px;
+  margin-bottom: 18px;
+}
+
+.activity-category {
+  color: #b18b25;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.activity-card h3 {
+  color: #142B45;
+  margin: 12px 0;
+}
+
+.activity-card p {
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.activity-card a {
+  display: inline-block;
+  margin-top: 15px;
+  color: #1E496B;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 768px) {
+  .activities-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ATIVIDADES */
+.activities-section {
+  background: #f5f7fa;
+}
+
+.activity-block {
+  margin-top: 55px;
+}
+
+.activity-block > h3,
+.activity-block-heading h3 {
+  color: #142B45;
+  font-size: 25px;
+  margin: 10px 0 20px;
+}
+
+.activities-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 24px;
+}
+
+.activity-card {
+  background: #fff;
+  padding: 26px;
+  border: 1px solid #e5eaf0;
+  border-radius: 14px;
+  transition: transform .25s, box-shadow .25s;
+}
+
+.activity-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(20, 43, 69, .09);
+}
+
+.activity-icon {
+  font-size: 30px;
+  margin-bottom: 16px;
+}
+
+.activity-category {
+  color: #b18b25;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.activity-card h3,
+.online-activity h3 {
+  color: #142B45;
+  margin: 12px 0;
+}
+
+.activity-card p,
+.online-activity p,
+.calendar-description {
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.activity-card a {
+  display: inline-block;
+  margin-top: 15px;
+  color: #1E496B;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.activity-card a:hover {
+  color: #b18b25;
+}
+
+/* QUIZ */
+.online-activity {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 30px;
+  align-items: center;
+  background: #142B45;
+  color: white;
+  padding: 30px;
+  border-radius: 16px;
+  margin-top: 22px;
+}
+
+.online-activity h3 {
+  color: white;
+}
+
+.online-activity p {
+  color: #464c52;
+}
+
+.quiz-box {
+  background: white;
+  color: #142B45;
+  padding: 24px;
+  border-radius: 12px;
+}
+
+.quiz-question {
+  color: #142B45 !important;
+  font-weight: 700;
+}
+
+.quiz-options {
+  display: grid;
+  gap: 10px;
+}
+
+.quiz-options button,
+.quiz-next {
+  padding: 12px 15px;
+  border: 1px solid #dce3eb;
+  border-radius: 8px;
+  background: #f7f9fc;
+  color: #142B45;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition: background .2s, border-color .2s;
+}
+
+.quiz-options button:hover:not(:disabled) {
+  border-color: #b18b25;
+  background: #fffaf0;
+}
+
+.quiz-options button:disabled {
+  cursor: default;
+  opacity: .8;
+}
+
+.quiz-options button.correct {
+  border-color: #258653;
+  background: #eaf7ef;
+}
+
+.quiz-options button.incorrect {
+  border-color: #c65b5b;
+  background: #fff0f0;
+}
+
+.quiz-result {
+  font-weight: 700;
+  margin: 14px 0 0;
+}
+
+.quiz-next {
+  margin-top: 12px;
+  background: #142B45;
+  color: white;
+  text-align: center;
+}
+
+/* CALENDÁRIO */
+.calendar {
+  max-width: 720px;
+  margin-top: 22px;
+  padding: 24px;
+  background: white;
+  border: 1px solid #e5eaf0;
+  border-radius: 15px;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.calendar-header h4 {
+  color: #142B45;
+  text-transform: capitalize;
+  font-size: 19px;
+}
+
+.calendar-header button {
+  border: none;
+  background: #f0f3f7;
+  color: #142B45;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.calendar-weekdays,
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+  text-align: center;
+}
+
+.calendar-weekdays {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.calendar-days button,
+.calendar-days span {
+  min-height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.calendar-days button {
+  border: 1px solid transparent;
+  background: #f7f9fc;
+  color: #142B45;
+  cursor: pointer;
+  font: inherit;
+}
+
+.calendar-days button:hover {
+  border-color: #b18b25;
+}
+
+.calendar-days button.selected {
+  background: #142B45;
+  color: white;
+}
+
+.calendar-days button.has-event {
+  border-color: #d4af37;
+  font-weight: 800;
+}
+
+.calendar-events {
+  border-top: 1px solid #e5eaf0;
+  margin-top: 22px;
+  padding-top: 18px;
+}
+
+.calendar-events h4 {
+  color: #142B45;
+  margin-bottom: 12px;
+}
+
+.calendar-event {
+  padding: 12px;
+  margin-top: 8px;
+  border-left: 3px solid #d4af37;
+  background: #f7f9fc;
+  border-radius: 5px;
+}
+
+.calendar-event strong {
+  display: block;
+  color: #142B45;
+  margin-bottom: 4px;
+}
+
+.calendar-event p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .activities-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .online-activity {
+    grid-template-columns: 1fr;
+    padding: 22px;
+  }
+
+  .calendar {
+    padding: 15px;
+  }
+
+  .calendar-weekdays,
+  .calendar-days {
+    gap: 4px;
+  }
+
+  .calendar-days button,
+  .calendar-days span {
+    min-height: 37px;
+    font-size: 13px;
+  }
+}
+
+
+/* CALENDÁRIO LITÚRGICO */
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin: 18px 0;
+}
+
+.calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid #cbd5e1;
+}
+
+.legend-dot.white { background: #818181; }
+.legend-dot.red { background: #a52a35; border-color: #a52a35; }
+.legend-dot.green { background: #397b4b; border-color: #397b4b; }
+.legend-dot.purple { background: #713c91; border-color: #713c91; }
+.legend-dot.pink { background: #efa9c8; border-color: #efa9c8; }
+
+.calendar-days button {
+  position: relative;
+  border-bottom: 4px solid transparent;
+}
+
+.calendar-days button.liturgical-white {
+  border-bottom-color: #d5dce5;
+}
+
+.calendar-days button.liturgical-red {
+  border-bottom-color: #a52a35;
+}
+
+.calendar-days button.liturgical-green {
+  border-bottom-color: #397b4b;
+}
+
+.calendar-days button.liturgical-roxo {
+  border-bottom-color: #713c91;
+}
+
+.calendar-days button.liturgical-rosa {
+  border-bottom-color: #efa9c8;
+}
+
+.calendar-days button.liturgical-black {
+  border-bottom-color: #222;
+}
+
+.calendar-days button.selected {
+  outline: 2px solid #d4af37;
+  outline-offset: 2px;
+}
+
+.calendar-event .event-color {
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 8px;
+}
